@@ -1,0 +1,6 @@
+com\bookhive\authservice\security\SecurityConfigurationTest$EmptyController.class
+com\bookhive\authservice\security\SecurityConfigurationTest$EmptyController$Controller.class
+com\bookhive\authservice\controller\AuthControllerTest.class
+com\bookhive\authservice\service\AuthServiceTest.class
+com\bookhive\authservice\security\JwtServiceTest.class
+com\bookhive\authservice\security\SecurityConfigurationTest.class

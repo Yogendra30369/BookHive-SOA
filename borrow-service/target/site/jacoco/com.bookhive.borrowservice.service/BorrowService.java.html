@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BorrowService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">borrow-service</a> &gt; <a href="index.source.html" class="el_package">com.bookhive.borrowservice.service</a> &gt; <span class="el_source">BorrowService.java</span></div><h1>BorrowService.java</h1><pre class="source lang-java linenums">package com.bookhive.borrowservice.service;
+
+import com.bookhive.borrowservice.dto.BorrowRequest;
+import com.bookhive.borrowservice.feign.BookServiceClient;
+import com.bookhive.borrowservice.feign.FineServiceClient;
+import com.bookhive.borrowservice.model.Borrow;
+import com.bookhive.borrowservice.model.Borrow.BorrowStatus;
+import com.bookhive.borrowservice.repository.BorrowRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class BorrowService {
+
+<span class="fc" id="L24">    private static final Logger log = LoggerFactory.getLogger(BorrowService.class);</span>
+
+    private final BorrowRepository borrowRepository;
+    private final BookServiceClient bookServiceClient;
+    private final FineServiceClient fineServiceClient;
+
+    @Value(&quot;${app.loan.period:14}&quot;)
+    private int defaultLoanPeriod;
+
+    @Value(&quot;${app.fine.rate-per-day:2.50}&quot;)
+    private double fineRatePerDay;
+
+    @Autowired
+<span class="fc" id="L37">    public BorrowService(BorrowRepository borrowRepository, BookServiceClient bookServiceClient, FineServiceClient fineServiceClient) {</span>
+<span class="fc" id="L38">        this.borrowRepository = borrowRepository;</span>
+<span class="fc" id="L39">        this.bookServiceClient = bookServiceClient;</span>
+<span class="fc" id="L40">        this.fineServiceClient = fineServiceClient;</span>
+<span class="fc" id="L41">    }</span>
+
+    public List&lt;Borrow&gt; getAllBorrows() {
+<span class="nc" id="L44">        List&lt;Borrow&gt; borrows = borrowRepository.findAll();</span>
+<span class="nc" id="L45">        LocalDate today = LocalDate.now();</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        for (Borrow b : borrows) {</span>
+<span class="nc bnc" id="L47" title="All 4 branches missed.">            if ((b.getStatus() == BorrowStatus.ACTIVE || b.getStatus() == BorrowStatus.RESERVED)</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">                    &amp;&amp; today.isAfter(b.getReturnDate())) {</span>
+<span class="nc" id="L49">                b.setStatus(BorrowStatus.OVERDUE);</span>
+<span class="nc" id="L50">                borrowRepository.save(b);</span>
+            }
+<span class="nc" id="L52">        }</span>
+<span class="nc" id="L53">        return borrows;</span>
+    }
+
+    public List&lt;Borrow&gt; getBorrowsByUser(Long userId) {
+<span class="nc" id="L57">        return borrowRepository.findByUserId(userId);</span>
+    }
+
+    public Borrow getBorrowById(Long id) {
+<span class="fc" id="L61">        return borrowRepository.findById(id)</span>
+<span class="fc" id="L62">                .orElseThrow(() -&gt; new RuntimeException(&quot;Borrow record not found with id: &quot; + id));</span>
+    }
+
+    public Borrow reserveBook(BorrowRequest request) {
+<span class="fc" id="L66">        boolean alreadyBorrowed = borrowRepository.existsByUserIdAndBookIdAndStatusIn(</span>
+<span class="fc" id="L67">                request.getUserId(),</span>
+<span class="fc" id="L68">                request.getBookId(),</span>
+<span class="fc" id="L69">                List.of(BorrowStatus.RESERVED, BorrowStatus.ACTIVE, BorrowStatus.OVERDUE)</span>
+        );
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (alreadyBorrowed) {</span>
+<span class="fc" id="L72">            throw new RuntimeException(&quot;You already have this book. Return it before reserving it again.&quot;);</span>
+        }
+
+        try {
+<span class="fc" id="L76">            bookServiceClient.decrementCopy(request.getBookId());</span>
+<span class="nc" id="L77">        } catch (Exception e) {</span>
+<span class="nc" id="L78">            log.warn(&quot;Could not call BookService to decrement copy: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L79">        }</span>
+
+<span class="pc bpc" id="L81" title="2 of 4 branches missed.">        int loanDays = (request.getLoanDays() != null &amp;&amp; request.getLoanDays() &gt; 0)</span>
+<span class="fc" id="L82">                ? request.getLoanDays()</span>
+<span class="pc" id="L83">                : defaultLoanPeriod;</span>
+
+<span class="fc" id="L85">        LocalDate issueDate = LocalDate.now();</span>
+<span class="fc" id="L86">        LocalDate returnDate = issueDate.plusDays(loanDays);</span>
+
+<span class="fc" id="L88">        Borrow borrow = Borrow.builder()</span>
+<span class="fc" id="L89">                .userId(request.getUserId())</span>
+<span class="fc" id="L90">                .bookId(request.getBookId())</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">                .userName(request.getUserName() != null ? request.getUserName() : &quot;User #&quot; + request.getUserId())</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">                .bookTitle(request.getBookTitle() != null ? request.getBookTitle() : &quot;Book #&quot; + request.getBookId())</span>
+<span class="fc" id="L93">                .issueDate(issueDate)</span>
+<span class="fc" id="L94">                .returnDate(returnDate)</span>
+<span class="fc" id="L95">                .status(BorrowStatus.RESERVED)</span>
+<span class="fc" id="L96">                .build();</span>
+
+<span class="fc" id="L98">        return borrowRepository.save(borrow);</span>
+    }
+
+    public Borrow markCollected(Long borrowId) {
+<span class="nc" id="L102">        Borrow borrow = getBorrowById(borrowId);</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (borrow.getStatus() != BorrowStatus.RESERVED) {</span>
+<span class="nc" id="L104">            throw new RuntimeException(&quot;Borrow is not in RESERVED status (Current: &quot; + borrow.getStatus() + &quot;)&quot;);</span>
+        }
+<span class="nc" id="L106">        borrow.setStatus(BorrowStatus.ACTIVE);</span>
+<span class="nc" id="L107">        return borrowRepository.save(borrow);</span>
+    }
+
+    public Borrow returnBook(Long borrowId) {
+<span class="fc" id="L111">        Borrow borrow = getBorrowById(borrowId);</span>
+
+<span class="pc bpc" id="L113" title="1 of 2 branches missed.">        if (borrow.getStatus() == BorrowStatus.RETURNED) {</span>
+<span class="nc" id="L114">            throw new RuntimeException(&quot;Book already returned&quot;);</span>
+        }
+
+<span class="fc" id="L117">        LocalDate today = LocalDate.now();</span>
+<span class="fc" id="L118">        borrow.setActualReturnDate(today);</span>
+
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">        if (today.isAfter(borrow.getReturnDate())) {</span>
+<span class="nc" id="L121">            long daysLate = ChronoUnit.DAYS.between(borrow.getReturnDate(), today);</span>
+<span class="nc" id="L122">            double amount = daysLate * fineRatePerDay;</span>
+
+            try {
+<span class="nc" id="L125">                Map&lt;String, Object&gt; fineRequest = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L126">                fineRequest.put(&quot;borrowId&quot;, borrow.getBorrowId());</span>
+<span class="nc" id="L127">                fineRequest.put(&quot;userId&quot;, borrow.getUserId());</span>
+<span class="nc" id="L128">                fineRequest.put(&quot;userName&quot;, borrow.getUserName());</span>
+<span class="nc" id="L129">                fineRequest.put(&quot;bookTitle&quot;, borrow.getBookTitle());</span>
+<span class="nc" id="L130">                fineRequest.put(&quot;amount&quot;, amount);</span>
+<span class="nc" id="L131">                fineRequest.put(&quot;daysLate&quot;, daysLate);</span>
+<span class="nc" id="L132">                fineRequest.put(&quot;ratePerDay&quot;, fineRatePerDay);</span>
+<span class="nc" id="L133">                fineRequest.put(&quot;reason&quot;, &quot;Returned &quot; + daysLate + &quot; days late&quot;);</span>
+
+<span class="nc" id="L135">                fineServiceClient.createFine(fineRequest);</span>
+<span class="nc" id="L136">                log.info(&quot;Fine created for borrow {}: {} USD&quot;, borrowId, amount);</span>
+<span class="nc" id="L137">            } catch (Exception e) {</span>
+<span class="nc" id="L138">                log.error(&quot;Failed to notify FineService: {}&quot;, e.getMessage());</span>
+<span class="nc" id="L139">            }</span>
+        }
+
+        try {
+<span class="fc" id="L143">            bookServiceClient.incrementCopy(borrow.getBookId());</span>
+<span class="nc" id="L144">        } catch (Exception e) {</span>
+<span class="nc" id="L145">            log.warn(&quot;Could not call BookService to increment copy: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L146">        }</span>
+
+<span class="fc" id="L148">        borrow.setStatus(BorrowStatus.RETURNED);</span>
+<span class="fc" id="L149">        return borrowRepository.save(borrow);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

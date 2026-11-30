@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Book.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">book-service</a> &gt; <a href="index.source.html" class="el_package">com.bookhive.bookservice.model</a> &gt; <span class="el_source">Book.java</span></div><h1>Book.java</h1><pre class="source lang-java linenums">package com.bookhive.bookservice.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = &quot;books&quot;)
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long bookId;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private String author;
+
+    private String category;
+    private String type;
+    private String isbn;
+    private String publisher;
+    private Integer year;
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+    private String cover;
+
+    @Column(columnDefinition = &quot;TEXT&quot;)
+    private String description;
+
+    @Column(nullable = false)
+    private Integer totalCopies;
+
+    @Column(nullable = false)
+    private Integer availableCopies;
+
+<span class="nc" id="L37">    public Book() {}</span>
+
+<span class="fc" id="L39">    public Book(Long bookId, String title, String author, String type, String category, String isbn, String publisher, Integer year, String cover, String description, Integer totalCopies, Integer availableCopies) {</span>
+<span class="fc" id="L40">        this.bookId = bookId;</span>
+<span class="fc" id="L41">        this.title = title;</span>
+<span class="fc" id="L42">        this.author = author;</span>
+<span class="fc" id="L43">        this.type = type;</span>
+<span class="fc" id="L44">        this.category = category;</span>
+<span class="fc" id="L45">        this.isbn = isbn;</span>
+<span class="fc" id="L46">        this.publisher = publisher;</span>
+<span class="fc" id="L47">        this.year = year;</span>
+<span class="fc" id="L48">        this.cover = cover;</span>
+<span class="fc" id="L49">        this.description = description;</span>
+<span class="fc" id="L50">        this.totalCopies = totalCopies;</span>
+<span class="fc" id="L51">        this.availableCopies = availableCopies;</span>
+<span class="fc" id="L52">    }</span>
+
+    public static BookBuilder builder() {
+<span class="fc" id="L55">        return new BookBuilder();</span>
+    }
+
+<span class="fc" id="L58">    public static class BookBuilder {</span>
+        private Long bookId;
+        private String title;
+        private String author;
+        private String type;
+        private String category;
+        private String isbn;
+        private String publisher;
+        private Integer year;
+        private String cover;
+        private String description;
+        private Integer totalCopies;
+        private Integer availableCopies;
+
+<span class="fc" id="L72">        public BookBuilder bookId(Long bookId) { this.bookId = bookId; return this; }</span>
+<span class="fc" id="L73">        public BookBuilder title(String title) { this.title = title; return this; }</span>
+<span class="fc" id="L74">        public BookBuilder author(String author) { this.author = author; return this; }</span>
+<span class="fc" id="L75">        public BookBuilder type(String type) { this.type = type; return this; }</span>
+<span class="fc" id="L76">        public BookBuilder category(String category) { this.category = category; return this; }</span>
+<span class="fc" id="L77">        public BookBuilder isbn(String isbn) { this.isbn = isbn; return this; }</span>
+<span class="fc" id="L78">        public BookBuilder publisher(String publisher) { this.publisher = publisher; return this; }</span>
+<span class="fc" id="L79">        public BookBuilder year(Integer year) { this.year = year; return this; }</span>
+<span class="fc" id="L80">        public BookBuilder cover(String cover) { this.cover = cover; return this; }</span>
+<span class="fc" id="L81">        public BookBuilder description(String description) { this.description = description; return this; }</span>
+<span class="fc" id="L82">        public BookBuilder totalCopies(Integer totalCopies) { this.totalCopies = totalCopies; return this; }</span>
+<span class="fc" id="L83">        public BookBuilder availableCopies(Integer availableCopies) { this.availableCopies = availableCopies; return this; }</span>
+
+        public Book build() {
+<span class="fc" id="L86">            return new Book(bookId, title, author, type, category, isbn, publisher, year, cover, description, totalCopies, availableCopies);</span>
+        }
+    }
+
+<span class="fc" id="L90">    public Long getBookId() { return bookId; }</span>
+<span class="nc" id="L91">    public void setBookId(Long bookId) { this.bookId = bookId; }</span>
+
+<span class="fc" id="L93">    public String getTitle() { return title; }</span>
+<span class="nc" id="L94">    public void setTitle(String title) { this.title = title; }</span>
+
+<span class="fc" id="L96">    public String getAuthor() { return author; }</span>
+<span class="nc" id="L97">    public void setAuthor(String author) { this.author = author; }</span>
+
+<span class="fc" id="L99">    public String getType() { return type; }</span>
+<span class="nc" id="L100">    public void setType(String type) { this.type = type; }</span>
+
+<span class="fc" id="L102">    public String getCategory() { return category; }</span>
+<span class="nc" id="L103">    public void setCategory(String category) { this.category = category; }</span>
+
+<span class="fc" id="L105">    public String getIsbn() { return isbn; }</span>
+<span class="nc" id="L106">    public void setIsbn(String isbn) { this.isbn = isbn; }</span>
+
+<span class="fc" id="L108">    public String getPublisher() { return publisher; }</span>
+<span class="nc" id="L109">    public void setPublisher(String publisher) { this.publisher = publisher; }</span>
+
+<span class="fc" id="L111">    public Integer getYear() { return year; }</span>
+<span class="nc" id="L112">    public void setYear(Integer year) { this.year = year; }</span>
+
+<span class="fc" id="L114">    public String getCover() { return cover; }</span>
+<span class="nc" id="L115">    public void setCover(String cover) { this.cover = cover; }</span>
+
+<span class="fc" id="L117">    public String getDescription() { return description; }</span>
+<span class="nc" id="L118">    public void setDescription(String description) { this.description = description; }</span>
+
+<span class="fc" id="L120">    public Integer getTotalCopies() { return totalCopies; }</span>
+<span class="nc" id="L121">    public void setTotalCopies(Integer totalCopies) { this.totalCopies = totalCopies; }</span>
+
+<span class="fc" id="L123">    public Integer getAvailableCopies() { return availableCopies; }</span>
+<span class="fc" id="L124">    public void setAvailableCopies(Integer availableCopies) { this.availableCopies = availableCopies; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

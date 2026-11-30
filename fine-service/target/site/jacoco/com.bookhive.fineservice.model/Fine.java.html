@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Fine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">fine-service</a> &gt; <a href="index.source.html" class="el_package">com.bookhive.fineservice.model</a> &gt; <span class="el_source">Fine.java</span></div><h1>Fine.java</h1><pre class="source lang-java linenums">package com.bookhive.fineservice.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;fines&quot;)
+public class Fine {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long fineId;
+
+    @Column(nullable = false)
+    private Long borrowId;
+
+    private Long userId;
+    private String userName;
+    private String bookTitle;
+
+    @Column(nullable = false)
+    private Double amount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private FineStatus status;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime paidAt;
+    private String paymentMethod;
+    private String transactionId;
+    private String receiptNo;
+    private Long daysLate;
+    private Double ratePerDay;
+    private String reason;
+
+<span class="fc" id="L37">    public enum FineStatus {</span>
+<span class="fc" id="L38">        UNPAID, PAID</span>
+    }
+
+<span class="nc" id="L41">    public Fine() {}</span>
+
+<span class="fc" id="L43">    public Fine(Long fineId, Long borrowId, Long userId, String userName, String bookTitle, Double amount, FineStatus status, LocalDateTime createdAt, LocalDateTime paidAt, String paymentMethod, String transactionId, String receiptNo, Long daysLate, Double ratePerDay, String reason) {</span>
+<span class="fc" id="L44">        this.fineId = fineId;</span>
+<span class="fc" id="L45">        this.borrowId = borrowId;</span>
+<span class="fc" id="L46">        this.userId = userId;</span>
+<span class="fc" id="L47">        this.userName = userName;</span>
+<span class="fc" id="L48">        this.bookTitle = bookTitle;</span>
+<span class="fc" id="L49">        this.amount = amount;</span>
+<span class="fc" id="L50">        this.status = status;</span>
+<span class="fc" id="L51">        this.createdAt = createdAt;</span>
+<span class="fc" id="L52">        this.paidAt = paidAt;</span>
+<span class="fc" id="L53">        this.paymentMethod = paymentMethod;</span>
+<span class="fc" id="L54">        this.transactionId = transactionId;</span>
+<span class="fc" id="L55">        this.receiptNo = receiptNo;</span>
+<span class="fc" id="L56">        this.daysLate = daysLate;</span>
+<span class="fc" id="L57">        this.ratePerDay = ratePerDay;</span>
+<span class="fc" id="L58">        this.reason = reason;</span>
+<span class="fc" id="L59">    }</span>
+
+    public static FineBuilder builder() {
+<span class="fc" id="L62">        return new FineBuilder();</span>
+    }
+
+<span class="fc" id="L65">    public static class FineBuilder {</span>
+        private Long fineId;
+        private Long borrowId;
+        private Long userId;
+        private String userName;
+        private String bookTitle;
+        private Double amount;
+        private FineStatus status;
+        private LocalDateTime createdAt;
+        private LocalDateTime paidAt;
+        private String paymentMethod;
+        private String transactionId;
+        private String receiptNo;
+        private Long daysLate;
+        private Double ratePerDay;
+        private String reason;
+
+<span class="fc" id="L82">        public FineBuilder fineId(Long fineId) { this.fineId = fineId; return this; }</span>
+<span class="fc" id="L83">        public FineBuilder borrowId(Long borrowId) { this.borrowId = borrowId; return this; }</span>
+<span class="fc" id="L84">        public FineBuilder userId(Long userId) { this.userId = userId; return this; }</span>
+<span class="fc" id="L85">        public FineBuilder userName(String userName) { this.userName = userName; return this; }</span>
+<span class="fc" id="L86">        public FineBuilder bookTitle(String bookTitle) { this.bookTitle = bookTitle; return this; }</span>
+<span class="fc" id="L87">        public FineBuilder amount(Double amount) { this.amount = amount; return this; }</span>
+<span class="fc" id="L88">        public FineBuilder status(FineStatus status) { this.status = status; return this; }</span>
+<span class="fc" id="L89">        public FineBuilder createdAt(LocalDateTime createdAt) { this.createdAt = createdAt; return this; }</span>
+<span class="nc" id="L90">        public FineBuilder paidAt(LocalDateTime paidAt) { this.paidAt = paidAt; return this; }</span>
+<span class="nc" id="L91">        public FineBuilder paymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; return this; }</span>
+<span class="nc" id="L92">        public FineBuilder transactionId(String transactionId) { this.transactionId = transactionId; return this; }</span>
+<span class="nc" id="L93">        public FineBuilder receiptNo(String receiptNo) { this.receiptNo = receiptNo; return this; }</span>
+<span class="fc" id="L94">        public FineBuilder daysLate(Long daysLate) { this.daysLate = daysLate; return this; }</span>
+<span class="fc" id="L95">        public FineBuilder ratePerDay(Double ratePerDay) { this.ratePerDay = ratePerDay; return this; }</span>
+<span class="fc" id="L96">        public FineBuilder reason(String reason) { this.reason = reason; return this; }</span>
+
+        public Fine build() {
+<span class="fc" id="L99">            return new Fine(fineId, borrowId, userId, userName, bookTitle, amount, status, createdAt, paidAt, paymentMethod, transactionId, receiptNo, daysLate, ratePerDay, reason);</span>
+        }
+    }
+
+<span class="fc" id="L103">    public Long getFineId() { return fineId; }</span>
+<span class="nc" id="L104">    public void setFineId(Long fineId) { this.fineId = fineId; }</span>
+
+<span class="fc" id="L106">    public Long getBorrowId() { return borrowId; }</span>
+<span class="nc" id="L107">    public void setBorrowId(Long borrowId) { this.borrowId = borrowId; }</span>
+
+<span class="fc" id="L109">    public Long getUserId() { return userId; }</span>
+<span class="nc" id="L110">    public void setUserId(Long userId) { this.userId = userId; }</span>
+
+<span class="fc" id="L112">    public String getUserName() { return userName; }</span>
+<span class="nc" id="L113">    public void setUserName(String userName) { this.userName = userName; }</span>
+
+<span class="fc" id="L115">    public String getBookTitle() { return bookTitle; }</span>
+<span class="nc" id="L116">    public void setBookTitle(String bookTitle) { this.bookTitle = bookTitle; }</span>
+
+<span class="fc" id="L118">    public Double getAmount() { return amount; }</span>
+<span class="nc" id="L119">    public void setAmount(Double amount) { this.amount = amount; }</span>
+
+<span class="fc" id="L121">    public FineStatus getStatus() { return status; }</span>
+<span class="fc" id="L122">    public void setStatus(FineStatus status) { this.status = status; }</span>
+
+<span class="fc" id="L124">    public LocalDateTime getCreatedAt() { return createdAt; }</span>
+<span class="nc" id="L125">    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }</span>
+
+<span class="fc" id="L127">    public LocalDateTime getPaidAt() { return paidAt; }</span>
+<span class="fc" id="L128">    public void setPaidAt(LocalDateTime paidAt) { this.paidAt = paidAt; }</span>
+
+<span class="fc" id="L130">    public String getPaymentMethod() { return paymentMethod; }</span>
+<span class="fc" id="L131">    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }</span>
+
+<span class="fc" id="L133">    public String getTransactionId() { return transactionId; }</span>
+<span class="fc" id="L134">    public void setTransactionId(String transactionId) { this.transactionId = transactionId; }</span>
+
+<span class="fc" id="L136">    public String getReceiptNo() { return receiptNo; }</span>
+<span class="fc" id="L137">    public void setReceiptNo(String receiptNo) { this.receiptNo = receiptNo; }</span>
+
+<span class="fc" id="L139">    public Long getDaysLate() { return daysLate; }</span>
+<span class="nc" id="L140">    public void setDaysLate(Long daysLate) { this.daysLate = daysLate; }</span>
+
+<span class="fc" id="L142">    public Double getRatePerDay() { return ratePerDay; }</span>
+<span class="nc" id="L143">    public void setRatePerDay(Double ratePerDay) { this.ratePerDay = ratePerDay; }</span>
+
+<span class="fc" id="L145">    public String getReason() { return reason; }</span>
+<span class="nc" id="L146">    public void setReason(String reason) { this.reason = reason; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+fine-service,com.bookhive.fineservice.service,FineService,22,110,3,3,3,28,5,6,2,6
+fine-service,com.bookhive.fineservice,FineServiceApplication,8,0,0,0,3,0,2,0,2,0
+fine-service,com.bookhive.fineservice.controller,FineController,26,21,1,1,5,6,6,2,5,2
+fine-service,com.bookhive.fineservice.config,WebConfig,47,0,0,0,7,0,2,0,2,0
+fine-service,com.bookhive.fineservice.dto,PaymentRequest,15,15,0,0,4,6,4,3,4,3
+fine-service,com.bookhive.fineservice.dto,PaymentRequest.PaymentRequestBuilder,21,0,0,0,4,0,4,0,4,0
+fine-service,com.bookhive.fineservice.dto,FineRequest.FineRequestBuilder,20,43,0,0,4,6,4,6,4,6
+fine-service,com.bookhive.fineservice.dto,FineRequest,35,55,0,0,9,19,9,10,9,10
+fine-service,com.bookhive.fineservice.model,Fine,43,117,0,0,11,38,11,22,11,22
+fine-service,com.bookhive.fineservice.model,Fine.FineStatus,0,15,0,0,0,2,0,1,0,1
+fine-service,com.bookhive.fineservice.model,Fine.FineBuilder,20,92,0,0,4,13,4,13,4,13

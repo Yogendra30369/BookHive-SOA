@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.bookhive.authservice.controller.AuthControllerTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.796 s -- in com.bookhive.authservice.controller.AuthControllerTest

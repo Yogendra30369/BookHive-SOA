@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">book-service</a> &gt; <a href="index.source.html" class="el_package">com.bookhive.bookservice.service</a> &gt; <span class="el_source">BookService.java</span></div><h1>BookService.java</h1><pre class="source lang-java linenums">package com.bookhive.bookservice.service;
+
+import com.bookhive.bookservice.dto.BookRequest;
+import com.bookhive.bookservice.model.Book;
+import com.bookhive.bookservice.repository.BookRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class BookService {
+
+    private final BookRepository bookRepository;
+
+    @Autowired
+<span class="fc" id="L17">    public BookService(BookRepository bookRepository) {</span>
+<span class="fc" id="L18">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L19">    }</span>
+
+    public List&lt;Book&gt; getAllBooks() {
+<span class="nc" id="L22">        return bookRepository.findAll();</span>
+    }
+
+    public Book getBookById(Long id) {
+<span class="fc" id="L26">        return bookRepository.findById(id)</span>
+<span class="fc" id="L27">                .orElseThrow(() -&gt; new RuntimeException(&quot;Book not found with id: &quot; + id));</span>
+    }
+
+    public List&lt;Book&gt; searchBooks(String keyword) {
+<span class="nc" id="L31">        return bookRepository.searchByKeyword(keyword);</span>
+    }
+
+    public List&lt;Book&gt; getAvailableBooks() {
+<span class="nc" id="L35">        return bookRepository.findByAvailableCopiesGreaterThan(0);</span>
+    }
+
+    public Book addBook(BookRequest request) {
+<span class="fc" id="L39">        Book book = Book.builder()</span>
+<span class="fc" id="L40">                .title(request.getTitle())</span>
+<span class="fc" id="L41">                .author(request.getAuthor())</span>
+<span class="fc" id="L42">                .type(request.getType())</span>
+<span class="fc" id="L43">                .category(request.getCategory())</span>
+<span class="fc" id="L44">                .isbn(request.getIsbn())</span>
+<span class="fc" id="L45">                .publisher(request.getPublisher())</span>
+<span class="fc" id="L46">                .year(request.getYear())</span>
+<span class="fc" id="L47">                .cover(request.getCover())</span>
+<span class="fc" id="L48">                .description(request.getDescription())</span>
+<span class="fc" id="L49">                .totalCopies(request.getTotalCopies())</span>
+<span class="fc" id="L50">                .availableCopies(request.getAvailableCopies())</span>
+<span class="fc" id="L51">                .build();</span>
+<span class="fc" id="L52">        return bookRepository.save(book);</span>
+    }
+
+    public Book updateBook(Long id, BookRequest request) {
+<span class="nc" id="L56">        Book book = getBookById(id);</span>
+<span class="nc" id="L57">        book.setTitle(request.getTitle());</span>
+<span class="nc" id="L58">        book.setAuthor(request.getAuthor());</span>
+<span class="nc" id="L59">        book.setType(request.getType());</span>
+<span class="nc" id="L60">        book.setCategory(request.getCategory());</span>
+<span class="nc" id="L61">        book.setIsbn(request.getIsbn());</span>
+<span class="nc" id="L62">        book.setPublisher(request.getPublisher());</span>
+<span class="nc" id="L63">        book.setYear(request.getYear());</span>
+<span class="nc" id="L64">        book.setCover(request.getCover());</span>
+<span class="nc" id="L65">        book.setDescription(request.getDescription());</span>
+<span class="nc" id="L66">        book.setTotalCopies(request.getTotalCopies());</span>
+<span class="nc" id="L67">        book.setAvailableCopies(request.getAvailableCopies());</span>
+<span class="nc" id="L68">        return bookRepository.save(book);</span>
+    }
+
+    public void deleteBook(Long id) {
+<span class="nc" id="L72">        bookRepository.deleteById(id);</span>
+<span class="nc" id="L73">    }</span>
+
+    // Called by Borrow Service to reduce available copies
+    public Book decrementCopy(Long bookId) {
+<span class="fc" id="L77">        Book book = getBookById(bookId);</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (book.getAvailableCopies() &lt;= 0) {</span>
+<span class="fc" id="L79">            throw new RuntimeException(&quot;No copies available for book: &quot; + bookId);</span>
+        }
+<span class="fc" id="L81">        book.setAvailableCopies(book.getAvailableCopies() - 1);</span>
+<span class="fc" id="L82">        return bookRepository.save(book);</span>
+    }
+
+    // Called by Borrow Service when book is returned
+    public Book incrementCopy(Long bookId) {
+<span class="nc" id="L87">        Book book = getBookById(bookId);</span>
+<span class="nc" id="L88">        book.setAvailableCopies(book.getAvailableCopies() + 1);</span>
+<span class="nc" id="L89">        return bookRepository.save(book);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

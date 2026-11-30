@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FineService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">fine-service</a> &gt; <a href="index.source.html" class="el_package">com.bookhive.fineservice.service</a> &gt; <span class="el_source">FineService.java</span></div><h1>FineService.java</h1><pre class="source lang-java linenums">package com.bookhive.fineservice.service;
+
+import com.bookhive.fineservice.dto.FineRequest;
+import com.bookhive.fineservice.dto.PaymentRequest;
+import com.bookhive.fineservice.model.Fine;
+import com.bookhive.fineservice.repository.FineRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class FineService {
+
+    private final FineRepository fineRepository;
+
+    @Autowired
+<span class="fc" id="L20">    public FineService(FineRepository fineRepository) {</span>
+<span class="fc" id="L21">        this.fineRepository = fineRepository;</span>
+<span class="fc" id="L22">    }</span>
+
+    public List&lt;Fine&gt; getAllFines() {
+<span class="nc" id="L25">        return fineRepository.findAll();</span>
+    }
+
+    public Fine getFineById(Long id) {
+<span class="fc" id="L29">        return fineRepository.findById(id)</span>
+<span class="fc" id="L30">                .orElseThrow(() -&gt; new RuntimeException(&quot;Fine record not found with id: &quot; + id));</span>
+    }
+
+    public List&lt;Fine&gt; getFinesByUserId(Long userId) {
+<span class="nc" id="L34">        return fineRepository.findByUserId(userId);</span>
+    }
+
+    public Fine createFine(FineRequest request) {
+<span class="fc" id="L38">        return fineRepository.findByBorrowIdAndStatus(request.getBorrowId(), Fine.FineStatus.UNPAID)</span>
+<span class="fc" id="L39">                .orElseGet(() -&gt; {</span>
+<span class="fc" id="L40">                    Fine fine = Fine.builder()</span>
+<span class="fc" id="L41">                            .borrowId(request.getBorrowId())</span>
+<span class="fc" id="L42">                            .userId(request.getUserId())</span>
+<span class="fc" id="L43">                            .userName(request.getUserName())</span>
+<span class="fc" id="L44">                            .bookTitle(request.getBookTitle())</span>
+<span class="fc" id="L45">                            .amount(request.getAmount())</span>
+<span class="fc" id="L46">                            .status(Fine.FineStatus.UNPAID)</span>
+<span class="fc" id="L47">                            .createdAt(LocalDateTime.now())</span>
+<span class="fc" id="L48">                            .daysLate(request.getDaysLate())</span>
+<span class="fc" id="L49">                            .ratePerDay(request.getRatePerDay())</span>
+<span class="fc" id="L50">                            .reason(request.getReason())</span>
+<span class="fc" id="L51">                            .build();</span>
+<span class="fc" id="L52">                    return fineRepository.save(fine);</span>
+                });
+    }
+
+    public Fine payFine(Long id, PaymentRequest request) {
+<span class="fc" id="L57">        Fine fine = getFineById(id);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (fine.getStatus() == Fine.FineStatus.PAID) {</span>
+<span class="nc" id="L59">            throw new RuntimeException(&quot;Fine has already been settled&quot;);</span>
+        }
+
+<span class="fc" id="L62">        fine.setStatus(Fine.FineStatus.PAID);</span>
+<span class="fc" id="L63">        fine.setPaidAt(LocalDateTime.now());</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        fine.setPaymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod() : &quot;Card/Debit&quot;);</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        fine.setTransactionId(request.getTransactionId() != null ? request.getTransactionId() : &quot;TXN-&quot; + UUID.randomUUID().toString().substring(0, 8).toUpperCase());</span>
+<span class="fc" id="L66">        fine.setReceiptNo(&quot;REC-&quot; + System.currentTimeMillis());</span>
+
+<span class="fc" id="L68">        return fineRepository.save(fine);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

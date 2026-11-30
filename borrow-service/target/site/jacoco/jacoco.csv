@@ -1,0 +1,9 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+borrow-service,com.bookhive.borrowservice.controller,BorrowController,32,12,0,0,6,4,6,2,6,2
+borrow-service,com.bookhive.borrowservice.service,BorrowService,178,145,16,8,36,40,14,7,3,6
+borrow-service,com.bookhive.borrowservice.model,Borrow,31,69,0,0,8,23,8,13,8,13
+borrow-service,com.bookhive.borrowservice.model,Borrow.BorrowStatus,0,27,0,0,0,2,0,1,0,1
+borrow-service,com.bookhive.borrowservice.model,Borrow.BorrowBuilder,5,65,0,0,1,10,1,10,1,10
+borrow-service,com.bookhive.borrowservice.dto,BorrowRequest.BorrowRequestBuilder,10,32,0,0,2,5,2,5,2,5
+borrow-service,com.bookhive.borrowservice.dto,BorrowRequest,23,37,0,0,6,13,6,7,6,7
+borrow-service,com.bookhive.borrowservice,BorrowServiceApplication,8,0,0,0,3,0,2,0,2,0
